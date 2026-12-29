@@ -1,0 +1,66 @@
+{
+	"name": "@giantcontext/n8n-nodes-connector",
+	"version": "2026.12.274",
+	"description": "n8n nodes for Giant Context, the autonomous marketing platform: every operation in its API, and a trigger for form answers, contacts, chat requests, drafts and posts",
+	"license": "MIT",
+	"homepage": "https://github.com/giantcontext/n8n-nodes-connector#readme",
+	"keywords": [
+		"n8n-community-node-package",
+		"n8n",
+		"giantcontext",
+		"marketing",
+		"crm",
+		"forms"
+	],
+	"author": {
+		"name": "Giant Context",
+		"email": "j@giantcontext.com"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/giantcontext/n8n-nodes-connector.git"
+	},
+	"scripts": {
+		"build": "n8n-node build",
+		"build:watch": "tsc --watch",
+		"dev": "n8n-node dev",
+		"lint": "n8n-node lint",
+		"lint:fix": "n8n-node lint --fix",
+		"release": "n8n-node release",
+		"prepublishOnly": "n8n-node prerelease",
+		"test": "vitest run"
+	},
+	"files": [
+		"dist",
+		"!dist/tsconfig.tsbuildinfo"
+	],
+	"n8n": {
+		"n8nNodesApiVersion": 1,
+		"strict": true,
+		"credentials": [
+			"dist/credentials/GiantContextApi.credentials.js"
+		],
+		"nodes": [
+			"dist/nodes/GiantContext/GiantContext.node.js",
+			"dist/nodes/GiantContextTrigger/GiantContextTrigger.node.js"
+		]
+	},
+	"devDependencies": {
+		"@n8n/node-cli": "^1.7.4",
+		"eslint": "9.32.0",
+		"n8n-workflow": "^3.7.3",
+		"prettier": "3.6.2",
+		"release-it": "^21.1.0",
+		"typescript": "5.9.2",
+		"vitest": "^3.2.7"
+	},
+	"peerDependencies": {
+		"n8n-workflow": "*"
+	},
+	"bugs": {
+		"url": "https://github.com/giantcontext/n8n-nodes-connector/issues"
+	},
+	"publishConfig": {
+		"access": "public"
+	}
+}

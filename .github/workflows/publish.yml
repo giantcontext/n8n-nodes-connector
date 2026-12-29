@@ -1,0 +1,44 @@
+# Publishes to npm when a version tag is pushed. The Giant Context monorepo
+# pushes the tag after it mirrors a release here. n8n Cloud verifies only
+# packages published from GitHub Actions with npm provenance, which is why the
+# publish runs in this repository rather than the monorepo, whose source is
+# private. npm trusts this workflow by name: Trusted Publishers on the package's
+# npm settings lists giantcontext/n8n-nodes-connector and publish.yml.
+
+name: Publish
+
+on:
+  push:
+    tags:
+      - '*.*.*'
+
+jobs:
+  publish:
+    name: Publish to npm
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 'lts/*'
+          cache: 'npm'
+      - name: Trusted publishing needs npm 11.5.1 or later
+        run: |
+          need=11.5.1
+          have=$(npm --version)
+          if [ "$(printf '%s\n%s\n' "$need" "$have" | sort -V | head -1)" != "$need" ]; then
+            npm install -g npm@latest
+          fi
+      - run: npm ci
+      - run: npm test
+      - name: Release
+        # In GitHub Actions `n8n-node release` lints, builds and runs npm publish with provenance.
+        # npm lists a trusted publisher only for a package it has, so the first publish uses an NPM_TOKEN secret.
+        run: |
+          [ -n "$NPM_TOKEN" ] && npm config set //registry.npmjs.org/:_authToken "$NPM_TOKEN"
+          npm run release
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
