@@ -61,7 +61,7 @@ Every resource and its operations, by the id the [API reference](https://giantco
 - **Drafts** (8): `archiveDraft`, `createEditDraft`, `deleteDraft`, `generateEditDraft`, `generateNewDraft`, `getDraft`, `listDrafts`, `unarchiveDraft`
 - **Email** (18): `createEmailFooter`, `createEmailHeader`, `createEmailSend`, `deleteEmail`, `deleteEmailFooter`, `deleteEmailHeader`, `getContactEmailTimeline`, `getEmail`, `getEmailFooter`, `getEmailHeader`, `getEmailSend`, `listEmailFooters`, `listEmailHeaders`, `listEmailSends`, `listEmails`, `sendTransactionalEmail`, `updateEmailMeta`, `updateEmailSend`
 - **Feature Requests** (3): `listFeatureRequestComments`, `listMyFeatureRequests`, `listPopularFeatureRequests`
-- **Forms** (7): `deleteForm`, `getForm`, `getFormBlockedSubmissions`, `getFormSubmission`, `listFormSubmissions`, `listForms`, `updateFormMeta`
+- **Forms** (8): `deleteForm`, `exportFormSubmissions`, `getForm`, `getFormBlockedSubmissions`, `getFormSubmission`, `listFormSubmissions`, `listForms`, `updateFormMeta`
 - **Health** (1): `getHealthEcho`
 - **Ideas** (8): `approveIdea`, `archiveIdea`, `dismissIdea`, `getIdea`, `getMindStatus`, `listIdeas`, `startIdeaGeneration`, `unarchiveIdea`
 - **Invitations** (3): `getOrganizationInvitation`, `listOrganizationInvitations`, `resendOrganizationInvitation`
@@ -69,7 +69,7 @@ Every resource and its operations, by the id the [API reference](https://giantco
 - **Me** (6): `getMe`, `listMyActivities`, `listMyInvitations`, `listMyNotifications`, `listMyOrganizations`, `listMySuspensionMessages`
 - **Organization Members** (5): `getOrganizationMember`, `listMemberAppMemberships`, `listMemberProjectMemberships`, `listOrganizationMemberActivities`, `listOrganizationMembers`
 - **Organizations** (4): `getOrganization`, `getOrganizationBySlug`, `getServiceAccount`, `listServiceAccounts`
-- **People** (22): `approveSegment`, `createPerson`, `createSegment`, `deleteSegment`, `erasePerson`, `getPerson`, `getPersonByEmail`, `getPersonPropertyKeys`, `getSegment`, `getSegmentPreview`, `identify`, `listErasures`, `listPeople`, `listPersonTimeline`, `listSegments`, `mergePersonPropertyKeys`, `setPersonField`, `tagPerson`, `track`, `untagPerson`, `updatePerson`, `updateSegment`
+- **People** (23): `approveSegment`, `createPerson`, `createSegment`, `deleteSegment`, `erasePerson`, `getPerson`, `getPersonByEmail`, `getPersonPropertyKeys`, `getSegment`, `getSegmentPreview`, `identify`, `listErasures`, `listPeople`, `listPersonTimeline`, `listSegmentMembers`, `listSegments`, `mergePersonPropertyKeys`, `setPersonField`, `tagPerson`, `track`, `untagPerson`, `updatePerson`, `updateSegment`
 - **Plans** (6): `approvePlan`, `archivePlan`, `getPlan`, `listPlans`, `rejectPlan`, `unarchivePlan`
 - **Project Apps** (6): `getAppSettings`, `getProjectApp`, `getProjectAppBySlug`, `listDeletedProjectApps`, `listProjectApps`, `updateAppSettings`
 - **Project Branding** (2): `getProjectBranding`, `listProjectBrandings`
@@ -84,7 +84,7 @@ Every resource and its operations, by the id the [API reference](https://giantco
 - **Project Well-Known Files** (2): `getProjectWellKnownFile`, `listProjectWellKnownFiles`
 - **Project Workflows** (5): `createWorkflowRun`, `dismissFinishedWorkflowRuns`, `dismissWorkflowRun`, `getWorkflowRun`, `listWorkflowRuns`
 - **Projects** (6): `cleanUpMind`, `getProject`, `getProjectBySlug`, `listProjectUrls`, `listProjects`, `searchSources`
-- **Socials** (6): `draftSocialPost`, `getSocialPublishTarget`, `listSocialPublishTargets`, `publishSocialPost`, `replaceSocialPublishTargetCredentials`, `updateSocialPublishTarget`
+- **Socials** (7): `draftSocialPost`, `forgetSocialEngagementAccount`, `getSocialPublishTarget`, `listSocialPublishTargets`, `publishSocialPost`, `replaceSocialPublishTargetCredentials`, `updateSocialPublishTarget`
 - **Website** (51): `createWebsiteDialog`, `createWebsiteFooter`, `createWebsiteHeader`, `createWebsiteLayout`, `createWebsitePage`, `createWebsitePost`, `createWebsiteSidebar`, `deleteWebsiteDialog`, `deleteWebsiteFooter`, `deleteWebsiteHeader`, `deleteWebsiteLayout`, `deleteWebsitePage`, `deleteWebsitePost`, `deleteWebsiteSidebar`, `getWebsiteBlogPage`, `getWebsiteConsentSettings`, `getWebsiteCustomDomain`, `getWebsiteDialog`, `getWebsiteFooter`, `getWebsiteHeader`, `getWebsiteLanding`, `getWebsiteLayout`, `getWebsiteNotFoundPage`, `getWebsitePage`, `getWebsitePost`, `getWebsiteSidebar`, `getWebsiteSignInPage`, `getWebsiteTrackingSettings`, `getWebsiteUrls`, `getWebsiteViewerApple`, `getWebsiteViewerAuth`, `getWebsiteViewerSso`, `inviteWebsiteViewer`, `listWebsiteCustomDomains`, `listWebsiteDialogs`, `listWebsiteFooters`, `listWebsiteHeaders`, `listWebsiteLayouts`, `listWebsitePages`, `listWebsitePosts`, `listWebsiteSidebars`, `listWebsiteTags`, `listWebsiteViewers`, `removeWebsiteViewer`, `submitContentToSearchEngines`, `updateWebsiteBlogPageMeta`, `updateWebsiteLandingMeta`, `updateWebsiteNotFoundPageMeta`, `updateWebsitePageMeta`, `updateWebsitePostMeta`, `updateWebsiteSignInPageMeta`
 
 <!-- OPERATIONS_END -->

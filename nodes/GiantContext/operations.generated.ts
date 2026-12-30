@@ -73,6 +73,7 @@ export type OperationId =
 	| 'getContentVersion'
 	| 'restoreFileTrashItem'
 	| 'approveSegment'
+	| 'listSegmentMembers'
 	| 'getSegmentPreview'
 	| 'approveIdea'
 	| 'archiveIdea'
@@ -255,6 +256,7 @@ export type OperationId =
 	| 'updateFormMeta'
 	| 'deleteForm'
 	| 'getFormSubmission'
+	| 'exportFormSubmissions'
 	| 'listFormSubmissions'
 	| 'listForms'
 	| 'getKbArticle'
@@ -268,6 +270,7 @@ export type OperationId =
 	| 'listKbCategories'
 	| 'createKbCategory'
 	| 'updateKbLandingMeta'
+	| 'forgetSocialEngagementAccount'
 	| 'publishSocialPost'
 	| 'draftSocialPost'
 	| 'replaceSocialPublishTargetCredentials'
@@ -2569,6 +2572,141 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 			'updatedAt',
 		],
 	},
+	listSegmentMembers: {
+		id: 'listSegmentMembers',
+		resource: 'People',
+		summary: "List a segment's members",
+		description:
+			"Lists every person in the project that a segment's compiled filter matches now, a page at a time, alphabetical by last name. Each row is the same person record the project's people list returns. Membership is evaluated on every read and never stored, so the total always equals the segment's live count. Works before approval. A segment not yet compiled is refused with a conflict.",
+		method: 'GET',
+		path: '/organizations/{organizationId}/projects/{projectId}/segments/{segmentId}/members',
+		paginated: true,
+		fields: [
+			{
+				name: 'organizationId',
+				in: 'path',
+				type: 'string',
+				format: 'uuid',
+				required: true,
+				description: 'Organization ID.',
+			},
+			{
+				name: 'projectId',
+				in: 'path',
+				type: 'string',
+				format: 'uuid',
+				required: true,
+				description: 'Project ID.',
+			},
+			{
+				name: 'segmentId',
+				in: 'path',
+				type: 'string',
+				format: 'uuid',
+				required: true,
+				description: 'The segment this request acts on.',
+			},
+			{
+				name: 'page',
+				in: 'query',
+				type: 'number',
+				required: false,
+				default: 1,
+				description: 'Page, from 1.',
+			},
+			{
+				name: 'pageSize',
+				in: 'query',
+				type: 'number',
+				required: false,
+				default: 10,
+				description: 'Rows per page, 1-100.',
+			},
+			{
+				name: 'lite',
+				in: 'query',
+				type: 'boolean',
+				required: false,
+				default: false,
+				description: 'Short scalar fields only: nothing nested, no text over 1,000 characters.',
+			},
+			{
+				name: 'sort',
+				in: 'query',
+				type: 'string',
+				required: false,
+				description:
+					'field:asc or field:desc (asc if omitted). Fields: firstName, lastName, title, department, status, source, lastActivityAt, createdAt, updatedAt.',
+			},
+			{
+				name: 'search',
+				in: 'query',
+				type: 'string',
+				required: false,
+				description: 'Free-text search over firstName, lastName.',
+			},
+			{
+				name: 'status',
+				in: 'query',
+				type: 'string',
+				required: false,
+				description:
+					'Filter by status. Operators: status=value (equals), status_ne, status_gt, status_gte, status_lt, status_lte, status_like (contains), status_isnull=true|false, status_has=value (jsonb array contains), status[]=a&status[]=b (in).',
+			},
+			{
+				name: 'source',
+				in: 'query',
+				type: 'string',
+				required: false,
+				description:
+					'Filter by source. Operators: source=value (equals), source_ne, source_gt, source_gte, source_lt, source_lte, source_like (contains), source_isnull=true|false, source_has=value (jsonb array contains), source[]=a&source[]=b (in).',
+			},
+			{
+				name: 'title',
+				in: 'query',
+				type: 'string',
+				required: false,
+				description:
+					'Filter by title. Operators: title=value (equals), title_ne, title_gt, title_gte, title_lt, title_lte, title_like (contains), title_isnull=true|false, title_has=value (jsonb array contains), title[]=a&title[]=b (in).',
+			},
+			{
+				name: 'department',
+				in: 'query',
+				type: 'string',
+				required: false,
+				description:
+					'Filter by department. Operators: department=value (equals), department_ne, department_gt, department_gte, department_lt, department_lte, department_like (contains), department_isnull=true|false, department_has=value (jsonb array contains), department[]=a&department[]=b (in).',
+			},
+			{
+				name: 'locale',
+				in: 'query',
+				type: 'string',
+				required: false,
+				description:
+					'Filter by locale. Operators: locale=value (equals), locale_ne, locale_gt, locale_gte, locale_lt, locale_lte, locale_like (contains), locale_isnull=true|false, locale_has=value (jsonb array contains), locale[]=a&locale[]=b (in).',
+			},
+		],
+		returns: [
+			'id',
+			'projectId',
+			'firstName',
+			'lastName',
+			'email',
+			'emailSubscribed',
+			'phone',
+			'title',
+			'department',
+			'status',
+			'source',
+			'properties',
+			'tags',
+			'locale',
+			'lastActivityAt',
+			'createdAt',
+			'updatedAt',
+			'company',
+		],
+	},
 	getSegmentPreview: {
 		id: 'getSegmentPreview',
 		resource: 'People',
@@ -2765,7 +2903,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 		resource: 'Ideas',
 		summary: 'Dismiss an idea',
 		description:
-			'Dismisses a pending idea, with an optional reason kept on the idea. Mind does not propose the same change to the same item again until that item changes.',
+			"Dismisses a pending idea, with an optional reason Mind weighs: it offers neither the same change to the same item until the item changes, nor an idea on the subject until the owner's newer material says otherwise.",
 		method: 'POST',
 		path: '/organizations/{organizationId}/projects/{projectId}/mind/ideas/{ideaId}/dismiss',
 		paginated: false,
@@ -2799,7 +2937,8 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 				in: 'body',
 				type: 'string',
 				required: false,
-				description: 'Optional reason for dismissing the idea.',
+				description:
+					"Why the idea is not wanted, in the owner's words. Mind reads it each time it proposes.",
 			},
 		],
 		returns: [
@@ -5690,7 +5829,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 		resource: 'Content Versions',
 		summary: "List a document's version history",
 		description:
-			"Returns one document's version history, newest first, without snapshots. Each agent edit and each restore records its own version; a person's saves from one place within ten minutes fold into one.",
+			"Returns one document's version history, newest first, without snapshots. It opens to whoever may read that document in its own app. Each agent edit and each restore records its own version; a person's saves from one place within ten minutes fold into one.",
 		method: 'GET',
 		path: '/organizations/{organizationId}/projects/{projectId}/content-versions',
 		paginated: true,
@@ -5977,7 +6116,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 		resource: 'People',
 		summary: 'Update person',
 		description:
-			"Updates a person. All fields are optional — only provided fields change. A changed email replaces the person's email identifier (the subscription flag carries across); 409 on an email or phone another person already holds, and 409 ERASED_EMAIL on an address whose owner had it erased.",
+			"Updates a person. Every field is optional, and only the fields sent change. A changed email replaces the person's email identifier, which starts unsubscribed and unverified because the consent and the checks belonged to the old address; 409 on an email or phone another person already holds, and 409 ERASED_EMAIL on an address whose owner had it erased.",
 		method: 'PATCH',
 		path: '/organizations/{organizationId}/projects/{projectId}/people/{personId}',
 		paginated: false,
@@ -6804,7 +6943,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 		resource: 'Project Workflows',
 		summary: 'Start a workflow run',
 		description:
-			"Starts a run of a workflow a person may start: `onboarding-migrate`, which imports a site's pages into the project's files and its look into the project's branding, `onboarding-rebuild`, which then rebuilds those pages as drafts of the project's website, or `save-link`, which saves one web page's words into the project's files as context Mind reads. A type that is not one of those is refused.",
+			"Starts a run of a workflow a person may start: `onboarding-migrate`, which imports a site's pages into the project's files and, unless `design` is false, its look into the project's branding, `onboarding-rebuild`, which then rebuilds those pages into the project's website, or `save-link`, which saves one web page's words into the project's files as context Mind reads. A rebuilt page whose address the website already holds waits as a draft over it or is left as it is, never replaced. A type that is not one of those is refused.",
 		method: 'POST',
 		path: '/organizations/{organizationId}/projects/{projectId}/workflows/runs',
 		paginated: false,
@@ -7030,7 +7169,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 		resource: 'Project Files',
 		summary: "Update a file's metadata or privacy",
 		description:
-			"Changes an uploaded file's title, alt text, caption or privacy. Only the fields sent change. A change of privacy moves the file's bytes to the project's other bucket, and how the AI uses the file follows it. Making a file private answers 409 FILE_IN_USE while anything prints it, and 409 FILE_PROCESSING while a video or audio file is still being compressed. A copy a browser or cache already holds can outlive a change to private.",
+			"Changes an uploaded file's title, alt text, caption or privacy. Only the fields sent change. A change of privacy moves the file's bytes to the project's other bucket, and how the AI uses the file follows it. Making a file private answers 409 FILE_IN_USE while anything prints it, and 409 FILE_PROCESSING while the file is still being processed: a video or audio file being compressed, or any file whose processing run has not finished. A copy a browser or cache already holds can outlive a change to private.",
 		method: 'PATCH',
 		path: '/organizations/{organizationId}/projects/{projectId}/files/{fileId}',
 		paginated: false,
@@ -7157,7 +7296,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 		resource: 'Invitations',
 		summary: 'Resend an invitation',
 		description:
-			"Sends the invitation email again to the same address and extends the expiry by seven days. The existing token is kept, so a link from an earlier email still works. The 'invitationId' param is the invitation UUID. Returns the invitation with 'emailSent' reporting whether the mail went out — a false value means the invitation is still pending and the email failed, not that the call failed. Returns 400 if the invitation was already accepted, and 404 if it does not exist. Requires owner or admin role.",
+			"Sends the invitation email again to the same address and extends the expiry by seven days. Each email carries a new link, and the links in earlier emails keep working until the invitation is accepted or expires. The 'invitationId' param is the invitation UUID. Returns the invitation with 'emailSent' reporting whether the mail went out — a false value means the invitation is still pending and the email failed, not that the call failed. Returns 400 if the invitation was already accepted, and 404 if it does not exist. Requires owner or admin role.",
 		method: 'POST',
 		path: '/organizations/{organizationId}/invitations/{invitationId}/resend',
 		paginated: false,
@@ -9154,7 +9293,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 		resource: 'People',
 		summary: 'List segments',
 		description:
-			"Lists the project's segments: audiences described in plain words and compiled by Mind into a filter tree. Membership is evaluated on every read, never stored. Each row shows compiledAt and approvedAt. A segment is a saved audience with a live count, and nothing else reads it.",
+			"Lists the project's segments: groups of people described in plain words and compiled by Mind into a filter tree. Membership is evaluated on every read, never stored. Each row shows compiledAt and approvedAt. A segment is a live group of people in the CRM, not an email list.",
 		method: 'GET',
 		path: '/organizations/{organizationId}/projects/{projectId}/segments',
 		paginated: true,
@@ -9218,7 +9357,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 		resource: 'People',
 		summary: 'Create a segment',
 		description:
-			'Creates a segment from a plain-language description, which Mind then compiles into a filter tree for a person to approve. A segment is a saved audience with a live count, and nothing else reads it. Names are unique in the project, ignoring case.',
+			'Creates a segment from a plain-language description, which Mind then compiles into a filter tree for a person to approve. A segment is a live group of people in the CRM, not an email list. Names are unique in the project, ignoring case.',
 		method: 'POST',
 		path: '/organizations/{organizationId}/projects/{projectId}/segments',
 		paginated: false,
@@ -9929,6 +10068,8 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 			'email',
 			'description',
 			'organizationId',
+			'homeOrganizationId',
+			'homeOrganizationName',
 			'memberId',
 			'role',
 			'createdAt',
@@ -10422,7 +10563,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 		resource: 'Project Files',
 		summary: "List a project's files",
 		description:
-			'Lists the files (images, documents, media) uploaded to the project. mimeType_like=image/ finds every image.',
+			'Lists the files (images, documents, media) uploaded to the project, newest first; sort takes uploadedAt:asc, filename:asc or sizeBytes:desc. mimeType_like=image/ finds every image. inUse=false lists the files nothing uses, each deletable; inUse=true the ones in use.',
 		method: 'GET',
 		path: '/organizations/{organizationId}/projects/{projectId}/files',
 		paginated: true,
@@ -10497,6 +10638,14 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 				required: false,
 				description:
 					'Filter by mimeType. Operators: mimeType=value (equals), mimeType_ne, mimeType_gt, mimeType_gte, mimeType_lt, mimeType_lte, mimeType_like (contains), mimeType_isnull=true|false, mimeType_has=value (jsonb array contains), mimeType[]=a&mimeType[]=b (in).',
+			},
+			{
+				name: 'inUse',
+				in: 'query',
+				type: 'string',
+				required: false,
+				description:
+					'Filter by inUse. Operators: inUse=value (equals), inUse_ne, inUse_gt, inUse_gte, inUse_lt, inUse_lte, inUse_like (contains), inUse_isnull=true|false, inUse_has=value (jsonb array contains), inUse[]=a&inUse[]=b (in).',
 			},
 		],
 		returns: [
@@ -10783,7 +10932,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 		resource: 'Project Trash',
 		summary: 'Empty the project trash',
 		description:
-			'Permanently deletes every item in the project trash, including items other people trashed and may mean to restore, and the stored files of file items. This cannot be undone. Returns how many items were deleted.',
+			'Permanently deletes every item in the project trash, including items other people trashed and may mean to restore, and the stored files of file items. This cannot be undone. Only someone who may manage the project empties it. Returns how many items were deleted.',
 		method: 'DELETE',
 		path: '/organizations/{organizationId}/projects/{projectId}/trash',
 		paginated: false,
@@ -11848,6 +11997,8 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 			'email',
 			'description',
 			'organizationId',
+			'homeOrganizationId',
+			'homeOrganizationName',
 			'memberId',
 			'role',
 			'createdAt',
@@ -12307,7 +12458,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 		resource: 'Organizations',
 		summary: 'Get an organization by slug',
 		description:
-			"Returns one organization by its slug, such as 'my-company': its ID, name, slug, logo URL, status, member count and timestamps. No organization with that slug is a 404.",
+			"Returns one organization by its slug, such as 'my-company': its ID, name, slug, logo URL, status, member count and timestamps. Anyone who may list the organization's projects reads it, a member with no organization role included. No organization with that slug is a 404.",
 		method: 'GET',
 		path: '/organizations/by-slug/{slug}',
 		paginated: false,
@@ -16155,7 +16306,6 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 			'scheduledFor',
 			'sentAt',
 			'messageId',
-			'trackingToken',
 			'locale',
 			'error',
 			'cancelledReason',
@@ -16301,7 +16451,6 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 			'scheduledFor',
 			'sentAt',
 			'messageId',
-			'trackingToken',
 			'locale',
 			'error',
 			'cancelledReason',
@@ -16326,7 +16475,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 		resource: 'Email',
 		summary: 'Create an email send',
 		description:
-			"Creates a send to one contact, planned or queued. A planned send emails nothing and Mind may reorder it; a queued send is sent at its scheduledFor, or at once without one. Only the delivery records sent or failed. Refused with 409 until the email app's settings give the sender's name, postal address and one more way to reach them, which every campaign prints at its foot, with 409 UNFILLABLE_NAMES while the email prints a name no contact field, contact property or tracking link fills, and with 409 EMAIL_NOT_PUBLISHED while the email is a draft.",
+			"Creates a send to one contact, planned or queued. A planned send emails nothing and Mind may reorder it; a queued send is sent at its scheduledFor, or at once without one. Only the delivery records sent or failed. Refused with 409 until the email app's settings give the sender's name, postal address and one more way to reach them, which every campaign prints at its foot, and the address a reply goes to, with 409 UNFILLABLE_NAMES while the email prints a name no contact field, contact property or tracking link fills, and with 409 EMAIL_NOT_PUBLISHED while the email is a draft.",
 		method: 'POST',
 		path: '/organizations/{organizationId}/projects/{projectId}/apps/email/{appId}/sends',
 		paginated: false,
@@ -16406,7 +16555,6 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 			'scheduledFor',
 			'sentAt',
 			'messageId',
-			'trackingToken',
 			'locale',
 			'error',
 			'cancelledReason',
@@ -16431,7 +16579,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 		resource: 'Forms',
 		summary: "Count a form's blocked submissions",
 		description:
-			"Returns how many submissions this form refused in the last windowDays, grouped by reason, with each reason's latest occurrence. Reasons are 'honeypot' for the always-on trap and 'captcha:<verdict>' for the paid widget. Refused payloads are never stored, so only counts return.",
+			"Returns how many submissions this form refused in the last windowDays, grouped by reason, with each reason's latest occurrence. Reasons are 'honeypot' for the always-on trap and 'captcha:<verdict>' for the paid bot check, which runs while the project's website has settings.botCheck on. Refused payloads are never stored, so only counts return.",
 		method: 'GET',
 		path: '/organizations/{organizationId}/projects/{projectId}/apps/forms/{appId}/forms/{formId}/blocked-submissions',
 		paginated: false,
@@ -16483,7 +16631,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 		resource: 'Forms',
 		summary: "Get one form's markup, copy and settings",
 		description:
-			"Returns one form by ID in the envelope every canvas document answers: `html` (its markup, a data-gc-id on every element and each word written as `{{ 'key' | t }}`) and `locales` (every word in every language), its ids, name, draft and timestamps, its page fields (its slug, the rest null for a form), and what only its type has in `properties` (its description, settings and whether it is active). Beside it, by reference (contentType, id and name): the forms and dialogs its markup names and the collections it reads (fields and count). `style` is the site's theme.",
+			"Returns one form by ID in the envelope every canvas document answers: `html` (its markup, a data-gc-id on every element and each word written as `{{ 'key' | t }}`) and `locales` (every word in every language), its ids, name, draft and timestamps, its page fields (its slug, the rest null for a form), and what only its type has in `properties` (its description, settings, whether it is active, and `submissionCount`, the submissions it holds, which a `settings.maxSubmissions` caps). Beside it, by reference (contentType, id and name): the forms and dialogs its markup names and the collections it reads (fields and count). `style` is the site's theme.",
 		method: 'GET',
 		path: '/organizations/{organizationId}/projects/{projectId}/apps/forms/{appId}/forms/{formId}',
 		paginated: false,
@@ -16561,9 +16709,10 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 	updateFormMeta: {
 		id: 'updateFormMeta',
 		resource: 'Forms',
-		summary: "Update a form's name, description and settings; not its markup, slug or active state",
+		summary:
+			"Update a form's name, description, settings and whether it accepts answers; not its markup or slug",
 		description:
-			"Updates the fields that describe a form rather than govern it: its internal name, its description, and its settings — the message a visitor sees after submitting, the submission limit and the CRM tags. Only the fields you send are changed, and settings merge per key, so sending one leaves the rest alone. The editable settings are successMessage, submissionLimit, hideFormOnComplete, closeDialogOnComplete, gcUrlRedirect, captchaEnabled, tags and source. Cannot change the form's slug, markup, copy or active state.",
+			"Updates the fields that describe a form rather than its markup: its internal name, its description, whether it accepts answers (isActive), and its settings — the message a visitor sees after submitting, the submission limit, the most submissions it takes, the words shown once it is full or switched off, and the CRM tags. Only the fields you send are changed, and settings merge per key, so sending one leaves the rest alone; a key sent as null is cleared. The editable settings are successMessage, submissionLimit, maxSubmissions, fullMessage, closedMessage, hideFormOnComplete, closeDialogOnComplete, gcUrlRedirect, tags and source; the bot check is the site's (the website app's settings.botCheck), not a form's. Every page showing the form is rebuilt after a change. Cannot change the form's slug, markup or copy.",
 		method: 'PATCH',
 		path: '/organizations/{organizationId}/projects/{projectId}/apps/forms/{appId}/forms/{formId}',
 		paginated: false,
@@ -16619,6 +16768,14 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 				type: 'string',
 				nullable: true,
 				required: false,
+			},
+			{
+				name: 'isActive',
+				in: 'body',
+				type: 'boolean',
+				required: false,
+				description:
+					"Whether the form accepts answers. Off, every page showing it prints its closedMessage in place of its fields and the server refuses a send in the visitor's language.",
 			},
 		],
 		returns: [
@@ -16735,6 +16892,74 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 			},
 		],
 		returns: ['id', 'formId', 'personId', 'data', 'metadata', 'createdAt', 'labels'],
+	},
+	exportFormSubmissions: {
+		id: 'exportFormSubmissions',
+		resource: 'Forms',
+		summary: "Download a form's submissions as CSV",
+		description:
+			"Writes every submission of a form that matches the search and filters as one CSV file, unpaged, newest first unless sort says otherwise. The first column is the time each was sent, in UTC, written as 2026-12-29 14:05:00; then one column per form field in the form's order, headed by its label in the caller's language, a choice written in its option's words; then any stored answer no current field claims, under its key. A file answer is written as the file's name, never its address. A value starting with =, +, - or @ that is not a plain number is written after an apostrophe, so a spreadsheet does not run it as a formula. The content starts with a byte-order mark so Excel and Google Sheets read its accents as written. It reads only; it changes no submission.",
+		method: 'GET',
+		path: '/organizations/{organizationId}/projects/{projectId}/apps/forms/{appId}/forms/{formId}/submissions/export',
+		paginated: false,
+		fields: [
+			{
+				name: 'organizationId',
+				in: 'path',
+				type: 'string',
+				format: 'uuid',
+				required: true,
+				description: 'Organization ID.',
+			},
+			{
+				name: 'projectId',
+				in: 'path',
+				type: 'string',
+				format: 'uuid',
+				required: true,
+				description: 'Project ID.',
+			},
+			{
+				name: 'appId',
+				in: 'path',
+				type: 'string',
+				format: 'uuid',
+				required: true,
+				description: 'App ID.',
+			},
+			{
+				name: 'formId',
+				in: 'path',
+				type: 'string',
+				format: 'uuid',
+				required: true,
+				description: 'The form this request acts on.',
+			},
+			{
+				name: 'search',
+				in: 'query',
+				type: 'string',
+				required: false,
+				description: 'Free-text search over data.',
+			},
+			{
+				name: 'createdAt',
+				in: 'query',
+				type: 'string',
+				required: false,
+				description:
+					'Filter by createdAt. Operators: createdAt=value (equals), createdAt_ne, createdAt_gt, createdAt_gte, createdAt_lt, createdAt_lte, createdAt_like (contains), createdAt_isnull=true|false, createdAt_has=value (jsonb array contains), createdAt[]=a&createdAt[]=b (in).',
+			},
+			{
+				name: 'sort',
+				in: 'query',
+				type: 'string',
+				required: false,
+				description:
+					'createdAt:asc or createdAt:desc (asc if no direction). Newest first when omitted.',
+			},
+		],
+		returns: ['filename', 'content', 'count'],
 	},
 	listFormSubmissions: {
 		id: 'listFormSubmissions',
@@ -18167,6 +18392,51 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 			'featuredImageUrl',
 			'backgroundColor',
 		],
+	},
+	forgetSocialEngagementAccount: {
+		id: 'forgetSocialEngagementAccount',
+		resource: 'Socials',
+		summary: "Forget a stranger's social account",
+		description:
+			"For a person who asks to be forgotten by a social app's connected accounts. Every reply, mention, like, repost, quote and follow that this app recorded from the account loses the account's profile and the post it sent, and an idea made from one of its replies or mentions loses its handle and its words. The events themselves stay, so engagement counts do not change. Nothing is asked of the platform, and what the account posted there stays there.",
+		method: 'POST',
+		path: '/organizations/{organizationId}/projects/{projectId}/apps/socials/{appId}/engagement/forget',
+		paginated: false,
+		fields: [
+			{
+				name: 'organizationId',
+				in: 'path',
+				type: 'string',
+				format: 'uuid',
+				required: true,
+				description: 'Organization ID.',
+			},
+			{
+				name: 'projectId',
+				in: 'path',
+				type: 'string',
+				format: 'uuid',
+				required: true,
+				description: 'Project ID.',
+			},
+			{
+				name: 'appId',
+				in: 'path',
+				type: 'string',
+				format: 'uuid',
+				required: true,
+				description: 'App ID.',
+			},
+			{
+				name: 'account',
+				in: 'body',
+				type: 'string',
+				required: true,
+				description:
+					'The account to forget, by its handle with or without the leading @, or by its platform id, such as a Bluesky did.',
+			},
+		],
+		returns: ['forgotten'],
 	},
 	publishSocialPost: {
 		id: 'publishSocialPost',
