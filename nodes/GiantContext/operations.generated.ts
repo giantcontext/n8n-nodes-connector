@@ -137,6 +137,7 @@ export type OperationId =
 	| 'getPersonByEmail'
 	| 'identify'
 	| 'searchContent'
+	| 'importPeople'
 	| 'getProjectTrashItem'
 	| 'permanentDeleteProjectTrashItem'
 	| 'listWorkflowRuns'
@@ -247,6 +248,9 @@ export type OperationId =
 	| 'deleteEmailHeader'
 	| 'listEmailHeaders'
 	| 'createEmailHeader'
+	| 'cancelEmailNewsletter'
+	| 'listEmailNewsletters'
+	| 'createEmailNewsletter'
 	| 'getEmailSend'
 	| 'updateEmailSend'
 	| 'listEmailSends'
@@ -1184,7 +1188,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 		resource: 'Me',
 		summary: 'List my activity',
 		description:
-			'Lists activity performed by or affecting the signed-in user. Each entry has the action, the resource type and ID it touched, the actor and a timestamp.',
+			"Lists the signed-in user's own actions and those taken on their own account, never another member's activity in an organization or project. Each entry has the action, the resource type and ID it touched, the actor and a timestamp.",
 		method: 'GET',
 		path: '/me/activities',
 		paginated: true,
@@ -1589,7 +1593,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 				format: 'uuid',
 				required: false,
 				description:
-					"The collection's app: a website's `posts`, `pages`, `team`, a knowledge base's `articles`, `categories`. Unused for project collections like `vars`.",
+					"The collection's app, for an app's collection such as `posts` or `articles`; unused for project ones like `vars`.",
 			},
 		],
 	},
@@ -1640,7 +1644,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 				format: 'uuid',
 				required: false,
 				description:
-					"The collection's app: a website's `posts`, `pages`, `team`, a knowledge base's `articles`, `categories`. Unused for project collections like `vars`.",
+					"The collection's app, for an app's collection such as `posts` or `articles`; unused for project ones like `vars`.",
 			},
 			{
 				name: 'item',
@@ -1699,7 +1703,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 				format: 'uuid',
 				required: false,
 				description:
-					"The collection's app: a website's `posts`, `pages`, `team`, a knowledge base's `articles`, `categories`. Unused for project collections like `vars`.",
+					"The collection's app, for an app's collection such as `posts` or `articles`; unused for project ones like `vars`.",
 			},
 		],
 		returns: ['deleted'],
@@ -1910,7 +1914,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 				format: 'uuid',
 				required: false,
 				description:
-					"The collection's app: a website's `posts`, `pages`, `team`, a knowledge base's `articles`, `categories`. Unused for project collections like `vars`.",
+					"The collection's app, for an app's collection such as `posts` or `articles`; unused for project ones like `vars`.",
 			},
 		],
 	},
@@ -1954,7 +1958,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 				format: 'uuid',
 				required: false,
 				description:
-					"The collection's app: a website's `posts`, `pages`, `team`, a knowledge base's `articles`, `categories`. Unused for project collections like `vars`.",
+					"The collection's app, for an app's collection such as `posts` or `articles`; unused for project ones like `vars`.",
 			},
 			{
 				name: 'item',
@@ -1971,7 +1975,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 		resource: 'Project Files',
 		summary: "Fix a conflict's files to one answer",
 		description:
-			"Settles a conflict by the claim given as right. Only the words of each file that give another answer are rewritten, in that file's own voice and format: a text file and a Word document are edited in place, keeping their formatting, and a PDF has the words read from it corrected while its pages keep the old ones. A copy of each changed file as it was goes to the trash first, so restoring it undoes the fix. Each changed file is read again, and the conflict goes once none gives another answer. No file is changed when the words to rewrite cannot be found in one place in a file. The site's published pages and ready drafts are read for the answer each gives, and each giving another has its words corrected in an edit draft, or in the ready draft it is in, with its other languages translated again; nothing reaches the site until the draft is accepted. A page whose words cannot be found, or whose save refuses the change, is left as it is and named.",
+			"Settles a conflict by the claim given as right. Only the words of each file that give another answer are rewritten, in its own voice and format: a text file or Word document is edited in place, formatting kept, and a PDF's extracted words are corrected while its pages keep the old ones. A copy of each changed file goes to the trash first, so restoring it undoes the fix. Each changed file is read again, and the conflict goes once none disagrees. A file whose words cannot be found in one place is not changed. Published pages and ready drafts giving another answer have their words corrected in an edit draft, or in the ready draft they are in, with other languages translated again; nothing reaches the site until the draft is accepted. A page whose words cannot be found, or whose save refuses the change, is left as it is and named.",
 		method: 'POST',
 		path: '/organizations/{organizationId}/projects/{projectId}/files/conflicts/{conflictId}/fix',
 		paginated: false,
@@ -2481,6 +2485,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 			'version',
 			'source',
 			'createdBy',
+			'createdByName',
 			'summary',
 			'createdAt',
 			'content',
@@ -3486,8 +3491,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 					'website_sidebar',
 				],
 				required: true,
-				description:
-					'Which kind of document, which selects the table and the permission the edit needs.',
+				description: 'Which kind of document.',
 			},
 			{
 				name: 'contentId',
@@ -3495,7 +3499,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 				type: 'string',
 				format: 'uuid',
 				required: true,
-				description: 'The id of a row of that content type.',
+				description: "The document's id.",
 			},
 			{
 				name: 'elementId',
@@ -3560,8 +3564,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 					'website_sidebar',
 				],
 				required: true,
-				description:
-					'Which kind of document, which selects the table and the permission the edit needs.',
+				description: 'Which kind of document.',
 			},
 			{
 				name: 'contentId',
@@ -3569,7 +3572,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 				type: 'string',
 				format: 'uuid',
 				required: true,
-				description: 'The id of a row of that content type.',
+				description: "The document's id.",
 			},
 			{
 				name: 'type',
@@ -3648,7 +3651,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 		resource: 'Builder',
 		summary: "Change an element's attributes or words",
 		description:
-			"Sets one element's attributes (null removes one) and the words of the keys in it. Platform and section-bound attributes and section settings are refused by name; a guided part takes only what it declares. A save whose markup names a key with no words in a language the project serves is refused, and so is one that would put live an undefined variable, a field its data does not have, a private file or a private collection; each refusal is a 400 naming what it found. A header, footer, layout, sidebar, dialog or form is live on save; others once published.",
+			"Sets one element's attributes (null removes one) and the words of the keys in it. Platform and section-bound attributes and section settings are refused by name; a guided part takes the words of any key it prints, and only the attributes it declares. A save whose markup names a key with no words in a language the project serves is refused, and so is one that would put live an undefined variable, a field its data does not have, a private file or a private collection; each refusal is a 400 naming what it found. A header, footer, layout, sidebar, dialog or form is live on save; others once published.",
 		method: 'POST',
 		path: '/organizations/{organizationId}/projects/{projectId}/content/elements/update',
 		paginated: false,
@@ -3696,8 +3699,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 					'website_sidebar',
 				],
 				required: true,
-				description:
-					'Which kind of document, which selects the table and the permission the edit needs.',
+				description: 'Which kind of document.',
 			},
 			{
 				name: 'contentId',
@@ -3705,7 +3707,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 				type: 'string',
 				format: 'uuid',
 				required: true,
-				description: 'The id of a row of that content type.',
+				description: "The document's id.",
 			},
 			{
 				name: 'elementId',
@@ -4080,8 +4082,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 					'website_sidebar',
 				],
 				required: true,
-				description:
-					'Which kind of document, which selects the table and the permission the edit needs.',
+				description: 'Which kind of document.',
 			},
 			{
 				name: 'contentId',
@@ -4089,7 +4090,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 				type: 'string',
 				format: 'uuid',
 				required: true,
-				description: 'The id of a row of that content type.',
+				description: "The document's id.",
 			},
 			{
 				name: 'elementId',
@@ -4127,7 +4128,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 		resource: 'Project Files',
 		summary: "Replace a file's content",
 		description:
-			"Replaces a file's content with new text, or with new bytes of the file's own type up to 20 MB: an image, video, recording, PDF, Word or Excel file. A video or recording takes any container of its medium, such as an MP4 for a compressed webm, and the file takes the new type. The file keeps its ID and every reference, and its address moves to the new bytes so no cache serves the old ones. The old bytes and their embeddings are deleted, the new content is processed as an upload is (an image's dimensions, variants, alt text, title and caption, a video or recording's transcript, a document's text), and the published pages printing the file rebuild.",
+			"Replaces a file's content with new text, or with new bytes of its own type up to 20 MB: an image, video, recording, PDF, Word or Excel file. A video or recording takes any container of its medium, such as an MP4 for a compressed webm, and the file takes the new type. The file keeps its ID and every reference, and its address moves so no cache serves the old bytes. The old bytes and their embeddings are deleted, the new content is processed as an upload is (dimensions, variants, alt text, title and caption; a transcript; a document's text), and published pages printing the file rebuild.",
 		method: 'PUT',
 		path: '/organizations/{organizationId}/projects/{projectId}/files/{fileId}/content',
 		paginated: false,
@@ -4484,7 +4485,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 		resource: 'Project Apps',
 		summary: "Update an app's settings",
 		description:
-			"Merges the given keys into an app's settings, checked against that app's declared schema; an unknown key or a wrong type is a 400 naming it. Keys not sent keep their value, and null clears one. These are app-level settings, not those of one page, form or email.",
+			"Merges the given keys into an app's settings, checked against that app's schema; an unknown key or a wrong type is a 400 naming it, and keys not sent keep their value. App-level, not one page's, form's or email's. Some keys change the live site: the website's siteName, pageDesign and postDesign republish it, llmsTxt rewrites its llms.txt, robots.txt, sitemap and feeds but no page, botCheck rebuilds every page showing a form, the chat's showOnWebsite republishes the project's websites, and a kb or developer docs rootUrl moves every page there with no redirect from the old address.",
 		method: 'PATCH',
 		path: '/organizations/{organizationId}/projects/{projectId}/apps/{appId}/settings',
 		paginated: false,
@@ -4587,7 +4588,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 				type: 'string',
 				format: 'uuid',
 				required: true,
-				description: 'The id of a row of that content type.',
+				description: "The document's id.",
 			},
 		],
 		returns: ['submitted', 'reason'],
@@ -5256,7 +5257,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 		resource: 'Builder',
 		summary: 'Set content visibility',
 		description:
-			'Changes only who may read a document and whether it is advertised. The two flags are independent; only those sent change. A gated document shows anonymous readers the Sign In Page and leaves listings. Only website pages and posts can be gated; gating anything else is refused.',
+			"Changes only who may read a document and whether it is advertised. The two flags are independent; only those sent change. A gated document shows anonymous readers the Sign In Page and leaves the sitemap, feed and site search, but a listed gated post stays in the blog's post list with its title, excerpt and picture; isListed false takes it out. Only website pages and posts can be gated; gating anything else is refused.",
 		method: 'POST',
 		path: '/organizations/{organizationId}/projects/{projectId}/content/visibility',
 		paginated: false,
@@ -5302,7 +5303,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 				type: 'string',
 				format: 'uuid',
 				required: true,
-				description: 'The id of a row of that content type.',
+				description: "The document's id.",
 			},
 			{
 				name: 'isListed',
@@ -5629,7 +5630,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 				type: 'string',
 				format: 'uuid',
 				required: true,
-				description: 'The id of a row of that content type.',
+				description: "The document's id.",
 			},
 		],
 		returns: ['contentType', 'contentId', 'status', 'alreadyInState', 'scheduledPublishAt'],
@@ -5967,6 +5968,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 			'version',
 			'source',
 			'createdBy',
+			'createdByName',
 			'summary',
 			'createdAt',
 		],
@@ -6382,7 +6384,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 					'website_sidebar',
 				],
 				required: true,
-				description: 'Which kind of document, which selects the table it is read from.',
+				description: 'Which kind of document.',
 			},
 			{
 				name: 'contentId',
@@ -6390,7 +6392,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 				type: 'string',
 				format: 'uuid',
 				required: true,
-				description: 'The id of a row of that content type.',
+				description: "The document's id.",
 			},
 			{
 				name: 'elementId',
@@ -6456,7 +6458,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 				type: 'string',
 				format: 'uuid',
 				required: true,
-				description: 'The id of a row of that content type.',
+				description: "The document's id.",
 			},
 			{
 				name: 'publishAt',
@@ -6713,6 +6715,74 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 		],
 		returns: ['matches', 'count', 'total', 'truncated'],
 	},
+	importPeople: {
+		id: 'importPeople',
+		resource: 'People',
+		summary: 'Import people from a file',
+		description:
+			"Adds the people in a CSV, or in a Mailchimp audience export as Mailchimp writes it, in one action. Names, email, phone and tags are taken. A row whose address the project already holds fills that person's blank name or phone and adds its tags, and never changes their subscription. An address erased from the project is skipped, never brought back. Addresses new to the project arrive subscribed only from a subscribed file or a plain list, and only when consented is true; nobody is emailed. dryRun answers the same result and changes nothing. 400 names a file that cannot be read.",
+		method: 'POST',
+		path: '/organizations/{organizationId}/projects/{projectId}/people/imports',
+		paginated: false,
+		fields: [
+			{
+				name: 'organizationId',
+				in: 'path',
+				type: 'string',
+				format: 'uuid',
+				required: true,
+				description: 'Organization ID.',
+			},
+			{
+				name: 'projectId',
+				in: 'path',
+				type: 'string',
+				format: 'uuid',
+				required: true,
+				description: 'Project ID.',
+			},
+			{
+				name: 'fileName',
+				in: 'body',
+				type: 'string',
+				required: true,
+				description:
+					"The file's name. In a Mailchimp audience export the names say which list each file holds: subscribed, unsubscribed, cleaned or nonsubscribed.",
+			},
+			{
+				name: 'content',
+				in: 'body',
+				type: 'string',
+				required: true,
+				description:
+					"The file. A CSV's text, or with encoding base64 a CSV or a zip of CSVs as Mailchimp writes its audience export.",
+			},
+			{
+				name: 'encoding',
+				in: 'body',
+				type: 'string',
+				choices: ['text', 'base64'],
+				required: false,
+				description: 'How content is written. text when absent.',
+			},
+			{
+				name: 'consented',
+				in: 'body',
+				type: 'boolean',
+				required: true,
+				description:
+					"True when the people in the file agreed to get the project's email. The addresses it adds from a subscribed file or a plain list then arrive subscribed, with no email to them, and this answer is kept as the proof. False adds them as people only. An address the project already holds keeps its subscription either way.",
+			},
+			{
+				name: 'dryRun',
+				in: 'body',
+				type: 'boolean',
+				required: false,
+				description: 'True to answer what the import would do and change nothing.',
+			},
+		],
+		returns: ['id', 'dryRun', 'consented', 'files'],
+	},
 	getProjectTrashItem: {
 		id: 'getProjectTrashItem',
 		resource: 'Project Trash',
@@ -6943,7 +7013,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 		resource: 'Project Workflows',
 		summary: 'Start a workflow run',
 		description:
-			"Starts a run of a workflow a person may start: `onboarding-migrate`, which imports a site's pages into the project's files and, unless `design` is false, its look into the project's branding, `onboarding-rebuild`, which then rebuilds those pages into the project's website, or `save-link`, which saves one web page's words into the project's files as context Mind reads. A rebuilt page whose address the website already holds waits as a draft over it or is left as it is, never replaced. A type that is not one of those is refused.",
+			"Starts a run of a workflow a person may start: `onboarding-migrate`, which imports a site's pages into the project's files and its look into the project's branding, `onboarding-rebuild`, which then rebuilds those pages into the project's website, or `save-link`, which saves one web page's words into the project's files as context Mind reads. A rebuilt page whose address the website already holds waits as a draft over it or is left as it is, never replaced. Into a website that already holds content of its own, the look is taken and what is new published only when the input asks. A type that is not one of those is refused.",
 		method: 'POST',
 		path: '/organizations/{organizationId}/projects/{projectId}/workflows/runs',
 		paginated: false,
@@ -6985,7 +7055,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 				type: 'object',
 				required: false,
 				description:
-					"The workflow's input. `onboarding-migrate` takes `siteUrl`, the site to import, and `content` and `design`, which import its pages and its look; each is imported unless it is `false`. With `rebuild: true` it starts `onboarding-rebuild` into the project's website once it is done. `onboarding-rebuild` takes `siteUrl` and `appId`, the website its pages are rebuilt into as drafts, and runs after the import. `save-link` takes `url`, a web page whose words are saved into the project's files as context Mind reads; the same link saved again is the same file.",
+					"The workflow's input. `onboarding-migrate` takes `siteUrl`, the site to import, `content`, which imports its pages unless it is `false`, and `design`, which imports its look. With `rebuild: true` it starts `onboarding-rebuild` into the project's website once it is done, handing it `publish`. Left out, `design` and `publish` are true when the website holds nothing but its starter pages, and false when it holds a post, a help article or a page of its own. `onboarding-rebuild` takes `siteUrl`, `appId`, the website its pages are rebuilt into, and `publish`: with `publish: true` a post, page or help article new to the website goes live as the old site showed it, and otherwise it waits unpublished. It runs after the import. `save-link` takes `url`, a web page whose words are saved into the project's files as context Mind reads; the same link saved again is the same file.",
 			},
 		],
 		returns: ['data'],
@@ -7473,7 +7543,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 					'website_sidebar',
 				],
 				required: true,
-				description: 'Which kind of document, which selects the table it is read from.',
+				description: 'Which kind of document.',
 			},
 			{
 				name: 'contentId',
@@ -7481,7 +7551,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 				type: 'string',
 				format: 'uuid',
 				required: true,
-				description: 'The id of a row of that content type.',
+				description: "The document's id.",
 			},
 		],
 		returns: ['contentType', 'contentId', 'locale', 'markdown'],
@@ -7687,7 +7757,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 		resource: 'Collections',
 		summary: 'Read the collection register',
 		description:
-			"Returns the project's collection register: each collection's name, owner, item schema, readers, availability and what may be written to it, and the fields of `site` and `page`. Publishing is refused when the content names a key with no words in a language the project serves, an undefined variable, a field its data does not have, a private file or a private collection, and the refusal names each one. Describes data; returns no items.",
+			"Returns the project's collection register: each collection's name, owner, item schema, readers, availability and what may be written to it, and the fields of `site` and `page`. Describes data; returns no items.",
 		method: 'GET',
 		path: '/organizations/{organizationId}/projects/{projectId}/collections',
 		paginated: false,
@@ -9457,7 +9527,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 					'website_sidebar',
 				],
 				required: true,
-				description: 'Which kind of document, which selects the table it is read from.',
+				description: 'Which kind of document.',
 			},
 			{
 				name: 'contentId',
@@ -9465,7 +9535,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 				type: 'string',
 				format: 'uuid',
 				required: true,
-				description: 'The id of a row of that content type.',
+				description: "The document's id.",
 			},
 		],
 		returns: [
@@ -9624,8 +9694,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 					'website_sidebar',
 				],
 				required: true,
-				description:
-					'Which kind of document, which selects the table and the permission the edit needs.',
+				description: 'Which kind of document.',
 			},
 			{
 				name: 'contentId',
@@ -9633,7 +9702,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 				type: 'string',
 				format: 'uuid',
 				required: true,
-				description: 'The id of a row of that content type.',
+				description: "The document's id.",
 			},
 			{
 				name: 'html',
@@ -9714,7 +9783,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 				type: 'string',
 				format: 'uuid',
 				required: true,
-				description: 'The id of a row of that content type.',
+				description: "The document's id.",
 			},
 			{
 				name: 'fields',
@@ -9780,7 +9849,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 				type: 'string',
 				format: 'uuid',
 				required: true,
-				description: 'The id of a row of that content type.',
+				description: "The document's id.",
 			},
 		],
 		returns: ['success', 'message'],
@@ -9790,7 +9859,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 		resource: 'Project Domains',
 		summary: 'List project domains',
 		description:
-			"Returns every domain across the project's apps, generated and custom, grouped by app with generated and primary ones first. Each has its hostname, status (pending_dns, verifying_dns, provisioning_cert, provisioning_map, active or failed), whether it is primary, and its app's name and slug.",
+			"Returns every domain across the project's apps, generated and custom, grouped by app with generated and primary ones first. Each has its hostname, verificationStatus (pending_dns, verifying_dns, provisioning_cert, provisioning_map, active, failed or null), whether it is primary, and its app's name and slug.",
 		method: 'GET',
 		path: '/organizations/{organizationId}/projects/{projectId}/domains',
 		paginated: true,
@@ -12010,7 +12079,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 		resource: 'Invitations',
 		summary: 'List organization invitations',
 		description:
-			"Lists an organization's invitations, pending, accepted and expired, each with the invitee's email, role, status, creation date and expiry. Only an owner or admin may list them.",
+			"Lists an organization's invitations, open, accepted and expired, each with the invitee's email, role, creation date and expiry. There is no status field: acceptedAt is set once accepted, and one not accepted is open until expiresAt passes. Only an owner or admin may list them.",
 		method: 'GET',
 		path: '/organizations/{organizationId}/invitations',
 		paginated: true,
@@ -16183,6 +16252,216 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 			'updatedAt',
 		],
 	},
+	cancelEmailNewsletter: {
+		id: 'cancelEmailNewsletter',
+		resource: 'Email',
+		summary: 'Cancel a newsletter',
+		description:
+			'Stops a newsletter. One still waiting for its time sends nothing; one already going cancels every send not yet handed to the mail provider, such as those held for the next day by the daily limit. A send already gone cannot be called back. Cancelling again answers the newsletter as it is.',
+		method: 'POST',
+		path: '/organizations/{organizationId}/projects/{projectId}/apps/email/{appId}/newsletters/{newsletterId}/cancel',
+		paginated: false,
+		fields: [
+			{
+				name: 'organizationId',
+				in: 'path',
+				type: 'string',
+				format: 'uuid',
+				required: true,
+				description: 'Organization ID.',
+			},
+			{
+				name: 'projectId',
+				in: 'path',
+				type: 'string',
+				format: 'uuid',
+				required: true,
+				description: 'Project ID.',
+			},
+			{
+				name: 'appId',
+				in: 'path',
+				type: 'string',
+				format: 'uuid',
+				required: true,
+				description: 'App ID.',
+			},
+			{
+				name: 'newsletterId',
+				in: 'path',
+				type: 'string',
+				format: 'uuid',
+				required: true,
+			},
+		],
+		returns: [
+			'id',
+			'emailId',
+			'emailName',
+			'status',
+			'scheduledFor',
+			'reached',
+			'sent',
+			'queued',
+			'failed',
+			'cancelled',
+			'createdAt',
+			'writtenAt',
+			'cancelledAt',
+		],
+	},
+	listEmailNewsletters: {
+		id: 'listEmailNewsletters',
+		resource: 'Email',
+		summary: 'List newsletters',
+		description:
+			"Lists an email app's newsletters, newest first: each email sent once to everyone on the newsletter, when it goes or went, how many it reached, and how many of its sends have gone, wait, failed or were cancelled. Filters by email.",
+		method: 'GET',
+		path: '/organizations/{organizationId}/projects/{projectId}/apps/email/{appId}/newsletters',
+		paginated: true,
+		fields: [
+			{
+				name: 'organizationId',
+				in: 'path',
+				type: 'string',
+				format: 'uuid',
+				required: true,
+				description: 'Organization ID.',
+			},
+			{
+				name: 'projectId',
+				in: 'path',
+				type: 'string',
+				format: 'uuid',
+				required: true,
+				description: 'Project ID.',
+			},
+			{
+				name: 'appId',
+				in: 'path',
+				type: 'string',
+				format: 'uuid',
+				required: true,
+				description: 'App ID.',
+			},
+			{
+				name: 'page',
+				in: 'query',
+				type: 'number',
+				required: false,
+				default: 1,
+				description: 'Page, from 1.',
+			},
+			{
+				name: 'pageSize',
+				in: 'query',
+				type: 'number',
+				required: false,
+				default: 10,
+				description: 'Rows per page, 1-100.',
+			},
+			{
+				name: 'lite',
+				in: 'query',
+				type: 'boolean',
+				required: false,
+				default: false,
+				description: 'Short scalar fields only: nothing nested, no text over 1,000 characters.',
+			},
+			{
+				name: 'sort',
+				in: 'query',
+				type: 'string',
+				required: false,
+				description: 'field:asc or field:desc (asc if omitted). Fields: scheduledFor, createdAt.',
+			},
+			{
+				name: 'emailId',
+				in: 'query',
+				type: 'string',
+				format: 'uuid',
+				required: false,
+				description:
+					'Filter by emailId. Operators: emailId=value (equals), emailId_ne, emailId_gt, emailId_gte, emailId_lt, emailId_lte, emailId_like (contains), emailId_isnull=true|false, emailId_has=value (jsonb array contains), emailId[]=a&emailId[]=b (in).',
+			},
+		],
+		returns: [
+			'id',
+			'emailId',
+			'emailName',
+			'status',
+			'scheduledFor',
+			'reached',
+			'sent',
+			'queued',
+			'failed',
+			'cancelled',
+			'createdAt',
+			'writtenAt',
+			'cancelledAt',
+		],
+	},
+	createEmailNewsletter: {
+		id: 'createEmailNewsletter',
+		resource: 'Email',
+		summary: 'Send an email to the newsletter',
+		description:
+			"Sends a published email once to everyone on the newsletter, now or at scheduledFor: each active person whose address is subscribed and not suppressed, and who has not had this email as a newsletter. Each gets one send, which goes through the same checks as any campaign send; past the project's daily limit the rest go the next day. dryRun answers how many it reaches and what it costs and sends nothing. Refused with 409 for an email no newsletter can carry (EMAIL_NOT_PUBLISHED, EMAIL_REQUIRED_BY_CODE, EMAIL_SENT_BY_MIND), while the email app's settings lack the sender's details (SENDER_DETAILS_MISSING) or the email prints a name nothing fills (UNFILLABLE_NAMES), while a newsletter of this email is already waiting (NEWSLETTER_WAITING), and when nobody is left to send it to (NEWSLETTER_NOBODY); with 402 when the balance cannot pay for it.",
+		method: 'POST',
+		path: '/organizations/{organizationId}/projects/{projectId}/apps/email/{appId}/newsletters',
+		paginated: false,
+		fields: [
+			{
+				name: 'organizationId',
+				in: 'path',
+				type: 'string',
+				format: 'uuid',
+				required: true,
+				description: 'Organization ID.',
+			},
+			{
+				name: 'projectId',
+				in: 'path',
+				type: 'string',
+				format: 'uuid',
+				required: true,
+				description: 'Project ID.',
+			},
+			{
+				name: 'appId',
+				in: 'path',
+				type: 'string',
+				format: 'uuid',
+				required: true,
+				description: 'App ID.',
+			},
+			{
+				name: 'emailId',
+				in: 'body',
+				type: 'string',
+				format: 'uuid',
+				required: true,
+				description:
+					'A published email no code requires and with no trigger description, so Mind does not send it.',
+			},
+			{
+				name: 'scheduledFor',
+				in: 'body',
+				type: 'string',
+				format: 'date-time',
+				required: false,
+				description: 'When it goes, ISO 8601. Left out, or already past, it goes at once.',
+			},
+			{
+				name: 'dryRun',
+				in: 'body',
+				type: 'boolean',
+				required: false,
+				description: 'true answers how many it reaches and what it costs, and sends nothing.',
+			},
+		],
+		returns: ['dryRun', 'reaches', 'costCents', 'perDay', 'days', 'scheduledFor', 'newsletter'],
+	},
 	getEmailSend: {
 		id: 'getEmailSend',
 		resource: 'Email',
@@ -16233,7 +16512,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 		resource: 'Email',
 		summary: 'Reschedule or cancel an email send',
 		description:
-			'Reschedules or cancels a send that has not gone out, or replaces its notes. A send already sent or failed is refused with 404.',
+			'Reschedules or cancels a send that has not gone out, or replaces its notes; status queued with no scheduledFor sends it at once. A send already sent or failed is refused with 404.',
 		method: 'PATCH',
 		path: '/organizations/{organizationId}/projects/{projectId}/apps/email/{appId}/sends/{sendId}',
 		paginated: false,
@@ -17965,7 +18244,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 				nullable: true,
 				required: false,
 				description:
-					'The category label a reader sees. Takes one string, or a locale-keyed map like {"en": "..."} stored exactly as sent — nothing here translates it. The internal handle is `name` and is not reader-facing, so it is not editable here.',
+					'The category label a reader sees. Takes one string or a locale-keyed map like {"en": "..."}; each enabled language not sent is translated from the default language, and a language sent is kept as sent.',
 			},
 			{
 				name: 'description',
@@ -17975,7 +18254,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 				nullable: true,
 				required: false,
 				description:
-					'The blurb shown beneath the category in listings and on its own page. Takes one string, or a locale-keyed map like {"en": "..."} stored exactly as sent — nothing here translates it.',
+					'The blurb shown beneath the category in listings and on its own page. Takes one string or a locale-keyed map like {"en": "..."}; each enabled language not sent is translated from the default language, and a language sent is kept as sent.',
 			},
 		],
 		returns: [
@@ -19489,7 +19768,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 		resource: 'Website',
 		summary: "Get a site's custom domain",
 		description:
-			'Returns one custom domain: hostname, verification token and status, SSL status, the DNS records it needs, and whether it is primary.',
+			"Returns one custom domain: hostname, verification token, and whether it is verified, generated, primary and the site's home. It carries no SSL status and no DNS records.",
 		method: 'GET',
 		path: '/organizations/{organizationId}/projects/{projectId}/apps/website/{appId}/domains/{domainId}',
 		paginated: false,
@@ -19545,7 +19824,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 		resource: 'Website',
 		summary: "List a site's custom domains",
 		description:
-			"Lists a site's custom domains with each one's verification status and token, SSL status and primary flag. The primary domain comes first unless a sort is asked for.",
+			"Lists a site's custom domains, each with its hostname, verification token, and whether it is verified, generated, primary and the site's home. No SSL status or DNS records are returned. The primary domain comes first unless a sort is asked for.",
 		method: 'GET',
 		path: '/organizations/{organizationId}/projects/{projectId}/apps/website/{appId}/domains',
 		paginated: true,
