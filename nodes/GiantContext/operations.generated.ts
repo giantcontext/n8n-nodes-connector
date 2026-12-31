@@ -2019,7 +2019,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 		resource: 'Project Domains',
 		summary: "Get a domain's DNS records, checked",
 		description:
-			"Returns every DNS record the owner adds at their DNS host for a custom domain: an A record to Giant Context for the domain and, for a bare domain, its www, and the CNAME that lets the HTTPS certificate be issued. Each is looked up in public DNS and marked ok, missing, wrong or unknown, and records at the host that block verification are named, such as an IPv6 record, an old TXT on the certificate name, Cloudflare's proxy or GoDaddy's Parked record. dnsHost names the company hosting the DNS when its nameservers match one Giant Context has a guide for. The domain cannot be verified or serve content until its records are in place.",
+			"Returns every DNS record the owner adds at their DNS host for a custom domain: an A record to Giant Context for the domain and, for a bare domain, its www, and the CNAME that lets the HTTPS certificate be issued. Each is looked up in public DNS and marked ok, missing, wrong or unknown, and records at the host that block verification are named, such as an IPv6 record, an old TXT on the certificate name, Cloudflare's proxy or GoDaddy's Parked record. dnsHost names the company hosting the DNS when its nameservers match one Giant Context has a guide for. oneClick, when the host supports Domain Connect, is a link where the owner approves the records instead of copying them. The domain cannot be verified or serve content until its records are in place.",
 		method: 'GET',
 		path: '/organizations/{organizationId}/projects/{projectId}/domains/{domainId}/verification',
 		paginated: false,
@@ -2057,6 +2057,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 			'dnsHost',
 			'records',
 			'blockers',
+			'oneClick',
 		],
 	},
 	unarchiveDraft: {
@@ -4485,7 +4486,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 		resource: 'Project Apps',
 		summary: "Update an app's settings",
 		description:
-			"Merges the given keys into an app's settings, checked against that app's schema; an unknown key or a wrong type is a 400 naming it, and keys not sent keep their value. App-level, not one page's, form's or email's. Some keys change the live site: the website's siteName, pageDesign and postDesign republish it, llmsTxt rewrites its llms.txt, robots.txt, sitemap and feeds but no page, botCheck rebuilds every page showing a form, the chat's showOnWebsite republishes the project's websites, and a kb or developer docs rootUrl moves every page there with no redirect from the old address.",
+			"Merges the given keys into an app's settings, checked against that app's schema; an unknown key or a wrong type is a 400 naming it, and keys not sent keep their value. App-level, not one page's, form's or email's. Some keys change the live site: the website's siteName, pageDesign and postDesign republish it, and a design naming a layout, header or footer that prints what a page's save refuses is refused the same way, llmsTxt rewrites its llms.txt, robots.txt, sitemap and feeds but no page, botCheck rebuilds every page showing a form, the chat's showOnWebsite republishes the project's websites, and a kb or developer docs rootUrl moves every page there with no redirect from the old address.",
 		method: 'PATCH',
 		path: '/organizations/{organizationId}/projects/{projectId}/apps/{appId}/settings',
 		paginated: false,
@@ -5257,7 +5258,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 		resource: 'Builder',
 		summary: 'Set content visibility',
 		description:
-			"Changes only who may read a document and whether it is advertised. The two flags are independent; only those sent change. A gated document shows anonymous readers the Sign In Page and leaves the sitemap, feed and site search, but a listed gated post stays in the blog's post list with its title, excerpt and picture; isListed false takes it out. Only website pages and posts can be gated; gating anything else is refused.",
+			"Changes only who may read a document and whether it is advertised. The two flags are independent; only those sent change. A gated document shows anonymous readers the Sign In Page and leaves the sitemap, feed and site search, but a listed gated post stays in the blog's post list with its title, excerpt and picture, marked members-only and never pictured from its body; isListed false takes it out. Website pages and posts, help articles and developer docs can be gated; gating a landing or a 404 page is refused.",
 		method: 'POST',
 		path: '/organizations/{organizationId}/projects/{projectId}/content/visibility',
 		paginated: false,
@@ -15233,7 +15234,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 		resource: 'Email',
 		summary: "Get a contact's email timeline",
 		description:
-			"Returns a contact's past and planned email sends, upcoming first, then recent, each with opens, clicks, bounces and complaints. A send staged in a ready Mind sends draft carries that draftId, and the response's draftId names the contact's active sends draft.",
+			"Returns a contact's past and planned email sends, upcoming first, then recent, each with opens, clicks, bounces and complaints, and the contact's replies to it as text. A send staged in a ready Mind sends draft carries that draftId, and the response's draftId names the contact's active sends draft.",
 		method: 'GET',
 		path: '/organizations/{organizationId}/projects/{projectId}/apps/email/{appId}/contacts/{contactId}/timeline',
 		paginated: false,
