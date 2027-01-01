@@ -1,6 +1,6 @@
 {
 	"name": "@giantcontext/n8n-nodes-connector",
-	"version": "2027.1.285",
+	"version": "2027.1.286",
 	"description": "n8n nodes for Giant Context, the autonomous marketing platform: every operation in its API, and a trigger for form answers, contacts, chat requests, drafts and posts",
 	"license": "MIT",
 	"homepage": "https://github.com/giantcontext/n8n-nodes-connector#readme",
@@ -47,12 +47,13 @@
 	},
 	"devDependencies": {
 		"@n8n/node-cli": "^1.7.4",
-		"eslint": "9.32.0",
+		"eslint": "10.17.0",
 		"n8n-workflow": "^3.7.3",
 		"prettier": "3.10.3",
 		"release-it": "^21.1.0",
 		"typescript": "5.9.2",
-		"vitest": "^3.2.7"
+		"vite": "^8.4.6",
+		"vitest": "^5.1.2"
 	},
 	"peerDependencies": {
 		"n8n-workflow": "*"
