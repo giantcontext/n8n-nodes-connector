@@ -1,6 +1,6 @@
 {
 	"name": "@giantcontext/n8n-nodes-connector",
-	"version": "2027.1.289",
+	"version": "2027.1.290",
 	"description": "n8n nodes for Giant Context, the autonomous marketing platform: every operation in its API, and a trigger for form answers, contacts, chat requests, drafts and posts",
 	"license": "MIT",
 	"homepage": "https://github.com/giantcontext/n8n-nodes-connector#readme",

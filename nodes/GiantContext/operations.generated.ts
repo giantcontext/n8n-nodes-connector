@@ -1598,8 +1598,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 				type: 'string',
 				format: 'uuid',
 				required: false,
-				description:
-					"The collection's app, for an app's collection such as `posts` or `articles`; unused for project ones like `vars`.",
+				description: "The collection's app; unused for project collections like `vars`.",
 			},
 		],
 	},
@@ -1649,8 +1648,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 				type: 'string',
 				format: 'uuid',
 				required: false,
-				description:
-					"The collection's app, for an app's collection such as `posts` or `articles`; unused for project ones like `vars`.",
+				description: "The collection's app; unused for project collections like `vars`.",
 			},
 			{
 				name: 'item',
@@ -1708,8 +1706,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 				type: 'string',
 				format: 'uuid',
 				required: false,
-				description:
-					"The collection's app, for an app's collection such as `posts` or `articles`; unused for project ones like `vars`.",
+				description: "The collection's app; unused for project collections like `vars`.",
 			},
 		],
 		returns: ['deleted'],
@@ -1919,8 +1916,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 				type: 'string',
 				format: 'uuid',
 				required: false,
-				description:
-					"The collection's app, for an app's collection such as `posts` or `articles`; unused for project ones like `vars`.",
+				description: "The collection's app; unused for project collections like `vars`.",
 			},
 		],
 	},
@@ -1963,8 +1959,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 				type: 'string',
 				format: 'uuid',
 				required: false,
-				description:
-					"The collection's app, for an app's collection such as `posts` or `articles`; unused for project ones like `vars`.",
+				description: "The collection's app; unused for project collections like `vars`.",
 			},
 			{
 				name: 'item',
@@ -3524,7 +3519,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 		resource: 'Builder',
 		summary: 'Add an element to a document',
 		description:
-			'Adds one element or library section: last inside an element, beside one, or at the end. Its keys get fresh names. A section goes beside another, never inside one; nothing goes inside a guided section. A save whose markup names a key with no words in a language the project serves is refused, and so is one that would put live an undefined variable, a field its data does not have, a private file or a private collection; each refusal is a 400 naming what it found. A header, footer, layout, sidebar, dialog or form is live on save; others once published.',
+			'Adds one element or library section: last inside an element, beside one, or at the end. Its keys get fresh names, and words in the default language are enough: the save translates the rest. A section goes beside another, never inside one; nothing goes inside a guided section. A save whose markup names a key with no words in a language the project serves is refused, and so is one that would put live an undefined variable, a field its data does not have, a private file or a private collection; each refusal is a 400 naming what it found. A header, footer, layout, sidebar, dialog or form is live on save; others once published.',
 		method: 'POST',
 		path: '/organizations/{organizationId}/projects/{projectId}/content/elements/insert',
 		paginated: false,
@@ -3596,7 +3591,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 				type: 'string',
 				required: false,
 				description:
-					"One element as markup. Each text sits on an element with an empty `data-gc-key`, or as `{{ 'key' | t }}`; the save renames keys. Send this or type.",
+					"One element as markup. Each text sits on an element with an empty `data-gc-key`, in the project's default language, or as `{{ 'key' | t }}`; the save renames keys and translates the other languages. Send this or type.",
 			},
 			{
 				name: 'settings',
@@ -3628,7 +3623,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 				type: 'object',
 				required: false,
 				description:
-					"Words by locale, then by a key it prints (the catalogue lists a library element's). Each key needs text in every locale the document carries.",
+					"Words by locale, then by a key it prints (the catalogue lists a library element's). Each key needs its text in the project's default language, here or in place; a language the project serves that is left out is translated on save.",
 			},
 			{
 				name: 'intoId',
@@ -3659,7 +3654,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 		resource: 'Builder',
 		summary: "Change an element's attributes or words",
 		description:
-			"Sets one element's attributes (null removes one) and the words of the keys in it. Platform and section-bound attributes and section settings are refused by name; a guided part takes the words of any key it prints, and only the attributes it declares. A save whose markup names a key with no words in a language the project serves is refused, and so is one that would put live an undefined variable, a field its data does not have, a private file or a private collection; each refusal is a 400 naming what it found. A header, footer, layout, sidebar, dialog or form is live on save; others once published.",
+			"Sets one element's attributes (null removes one) and the words of the keys in it. A word changed in the default language alone is translated on save; one sent in another language is kept. Platform and section-bound attributes and section settings are refused by name; a guided part takes the words of any key it prints, and only the attributes it declares. A save whose markup names a key with no words in a language the project serves is refused, and so is one that would put live an undefined variable, a field its data does not have, a private file or a private collection; each refusal is a 400 naming what it found. A header, footer, layout, sidebar, dialog or form is live on save; others once published.",
 		method: 'POST',
 		path: '/organizations/{organizationId}/projects/{projectId}/content/elements/update',
 		paginated: false,
@@ -4390,7 +4385,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 		resource: 'Project Workflows',
 		summary: 'Get a workflow run',
 		description:
-			'A project run with its tasks and their steps. Each task carries its attempt, most attempts and last error; each step its attempt and duration. A waiting or running run says the steps done, expected and waited on. A failed run names each step that failed it, by path through its child runs, and why.',
+			'A project run with its tasks and their steps. Each task carries its attempt, most attempts and last error; each step its attempt and duration. A waiting or running run says the steps done, expected and waited on. Its failures name each step that died, by path through its child runs, with what it was working on and its error.',
 		method: 'GET',
 		path: '/organizations/{organizationId}/projects/{projectId}/workflows/runs/{runId}',
 		paginated: false,
@@ -11511,6 +11506,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 					'website-clicks',
 					'website-clicks-over-time',
 					'website-clicks-by-kind',
+					'website-conversions',
 					'website-pages',
 					'website-countries',
 					'website-devices',
@@ -11645,6 +11641,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 					'outcome',
 					'page',
 					'part',
+					'payments',
 					'platform',
 					'project',
 					'projectSlug',
@@ -11654,10 +11651,12 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 					'resource',
 					'resourceType',
 					'role',
+					'sign_ups',
 					'source',
 					'sourceType',
 					'status',
 					'statusCode',
+					'submissions',
 					'tag',
 					'template',
 					'type',
@@ -11828,6 +11827,13 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 				description: 'Filter by part: rows whose part equals this.',
 			},
 			{
+				name: 'payments',
+				in: 'query',
+				type: 'string',
+				required: false,
+				description: 'Filter by payments: rows whose payments equals this.',
+			},
+			{
 				name: 'platform',
 				in: 'query',
 				type: 'string',
@@ -11891,6 +11897,13 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 				description: 'Filter by role: rows whose role equals this.',
 			},
 			{
+				name: 'sign_ups',
+				in: 'query',
+				type: 'string',
+				required: false,
+				description: 'Filter by sign_ups: rows whose sign_ups equals this.',
+			},
+			{
 				name: 'source',
 				in: 'query',
 				type: 'string',
@@ -11917,6 +11930,13 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 				type: 'string',
 				required: false,
 				description: 'Filter by statusCode: rows whose statusCode equals this.',
+			},
+			{
+				name: 'submissions',
+				in: 'query',
+				type: 'string',
+				required: false,
+				description: 'Filter by submissions: rows whose submissions equals this.',
 			},
 			{
 				name: 'tag',
@@ -13850,6 +13870,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 			'annualRevenue',
 			'phone',
 			'email',
+			'logoFileId',
 			'address',
 			'properties',
 			'tags',
@@ -13982,6 +14003,7 @@ export const operations: Readonly<Record<OperationId, Operation>> = {
 			'annualRevenue',
 			'phone',
 			'email',
+			'logoFileId',
 			'address',
 			'properties',
 			'tags',
