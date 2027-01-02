@@ -40,7 +40,7 @@ Choose a resource, then an operation. The resources and operations are the ones 
 
 **People > Create or Update by Email** finds a person by their address. It creates them when nobody has it, and otherwise updates them, adding tags and custom fields without removing the ones they have.
 
-Some operations spend your Giant Context balance or reach people: a new draft uses tokens, and an email send goes to its recipients. They behave as they do in the console.
+Some operations spend your Giant Context balance or reach people: a new draft uses credits, and an email send goes to its recipients. They behave as they do in the console.
 
 ## What it offers
 
